@@ -4,6 +4,8 @@ A deterministic Python bot for the six-hour Pump.fun paper replay. The harness s
 
 ## Entry
 
+Require at least three distinct buyers in the current slot and the five preceding slots combined. Size each order at 0.012 SOL per recent buyer, subject to the caps below. Three buyers qualify for 0.036 SOL and five reach the 0.06 SOL ceiling.
+
 Track up to 60 trades per mint across the last 32 slots. Require 3–14 SOL in real quote reserves, at least ten trades spanning six slots, purchases across at least six slots and at least nine distinct buyers. The distinct buyer count must reach 75% of the total trade count. Enter only on a buy at the window high after a 6–24% rise in virtual quote reserves.
 
 Rank simultaneous signals by buyer count, then reserve growth, then mint. Each mint gets one attempt. Allow at most eight committed positions, including outstanding buys. Cap each stake at the smaller of 0.06 SOL and the SDK reserve limit. Reserve 6 SOL in cash and cap buy slippage at 3.5%.

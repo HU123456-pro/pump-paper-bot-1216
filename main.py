@@ -52,6 +52,10 @@ def on_batch(state, batch):
             t.popleft()
         if len(t) < 10 or now - t[0][0] < 6:
             continue
+        # Reject a solitary uptick after the earlier buying wave has faded.
+        recent_buyers = {u for s, _, u, buy in t if buy and now - s <= 5}
+        if len(recent_buyers) < 3:
+            continue
         buyers = {u for _, _, u, buy in t if buy}
         gain = t[-1][1] * 10000 // t[0][1] - 10000
         if len(buyers) >= 9 and 600 <= gain <= 2400 and t[-1][3]:
@@ -60,12 +64,13 @@ def on_batch(state, batch):
             peak = max(q for _, q, _, _ in t)
             if len(active) < 6 or peak != t[-1][1] or len(buyers)*4 < len(t)*3:
                 continue
-            candidates.append((-len(buyers), -gain, m))
+            candidates.append((-len(buyers), -gain, m, len(recent_buyers)))
 
-    for _, _, m in sorted(candidates):
+    for _, _, m, breadth in sorted(candidates):
         if slots <= 0 or len(orders) >= budget:
             break
-        stake = min(60_000_000, state.max_buy_lamports(m))
+        # Scale down when only a few of the window's buyers are still active.
+        stake = min(60_000_000, breadth * 12_000_000, state.max_buy_lamports(m))
         debit = stake + state.tx_fee_lamports()
         if free - debit < 6 * SOL:
             continue
